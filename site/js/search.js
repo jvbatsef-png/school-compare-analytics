@@ -158,9 +158,10 @@ window.SCA = window.SCA || {};
 
   // Location is a closed list of "City, ST" values, so GA4 gets one clean value per city.
   function buildLocations(schools) {
+    var select = document.getElementById("location");
+    if (select.options.length > 1) return; // already filled
     var seen = {};
     schools.forEach(function (s) { seen[s.city + ", " + s.state] = true; });
-    var select = document.getElementById("location");
     Object.keys(seen).sort().forEach(function (loc) {
       var opt = document.createElement("option");
       opt.value = loc;
@@ -174,7 +175,8 @@ window.SCA = window.SCA || {};
   function onSubmit(e) {
     e.preventDefault();
     var v = readForm();
-    SCA.loadSchools().then(function (schools) {
+    SCA.withSchools(function (schools) {
+      buildLocations(schools);
       var list = filter(schools, v);
       render(list);
       SCA.track("search", { search_term: v.q, school_level: v.level, location: v.location });
@@ -190,7 +192,7 @@ window.SCA = window.SCA || {};
     document.getElementById("search-form").addEventListener("submit", onSubmit);
     document.getElementById("compare-open").addEventListener("click", openTable);
     document.getElementById("compare-close").addEventListener("click", closeTable);
-    SCA.loadSchools().then(function (schools) {
+    SCA.withSchools(function (schools) {
       buildLocations(schools);
       // Restore runs after the options exist, so a saved location can be selected.
       var params = new URLSearchParams(location.search);

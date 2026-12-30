@@ -58,7 +58,7 @@ window.SCA = window.SCA || {};
     var id = params.get("id");
     var source = SOURCES.indexOf(params.get("src")) !== -1 ? params.get("src") : "direct";
     fillYears();
-    SCA.loadSchools().then(function (schools) {
+    SCA.withSchools(function (schools) {
       var school = schools.filter(function (s) { return s.id === id; })[0];
       if (!school) {
         document.getElementById("not-found").hidden = false;
